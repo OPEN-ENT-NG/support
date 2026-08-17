@@ -8,17 +8,17 @@ importers:
   .:
     dependencies:
       '@edifice.io/bootstrap':
-        specifier: develop
-        version: 2.6.20-develop.20261221175844
+        specifier: develop-integration
+        version: 2.6.20-develop-integration.20261217174938
       '@edifice.io/client':
-        specifier: develop
-        version: 2.6.20-develop.20261221175844
+        specifier: develop-integration
+        version: 2.6.20-develop-integration.20261217174938
       '@edifice.io/react':
-        specifier: develop
-        version: 2.6.20-develop.20261221175844(@react-spring/web@9.7.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@tanstack/react-query@5.90.21(react@18.3.1))(@tiptap/extension-bold@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0)))(@tiptap/extension-document@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0)))(@tiptap/extension-paragraph@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0)))(@tiptap/extension-text@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0)))(@tiptap/html@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(happy-dom@20.14.6))(@types/react-dom@18.3.1)(@types/react@18.3.11)(katex@0.18.10)(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.71.2(react@18.3.1))(react-i18next@14.1.0(i18next@23.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)
+        specifier: develop-integration
+        version: 2.6.20-develop-integration.20261217174938(@react-spring/web@9.7.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@tanstack/react-query@5.90.21(react@18.3.1))(@tiptap/extension-bold@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0)))(@tiptap/extension-document@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0)))(@tiptap/extension-paragraph@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0)))(@tiptap/extension-text@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0)))(@tiptap/html@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(happy-dom@20.14.6))(@types/react-dom@18.3.1)(@types/react@18.3.11)(katex@0.18.10)(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.71.2(react@18.3.1))(react-i18next@14.1.0(i18next@23.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)
       '@edifice.io/utilities':
-        specifier: develop
-        version: 2.6.20-develop.20261221175844
+        specifier: develop-integration
+        version: 2.6.20-develop-integration.20261217174938
       '@react-spring/web':
         specifier: 9.7.5
         version: 9.7.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -97,7 +97,7 @@ importers:
         version: 4.3.2(vite@5.4.6(@types/node@18.19.55))
       '@vitest/coverage-v8':
         specifier: 2.1.3
-        version: 2.1.3(vitest@2.1.3(@types/node@18.19.55)(@vitest/ui@2.1.3)(happy-dom@20.14.6)(jsdom@25.0.1)(msw@2.12.10(@types/node@18.19.55)(typescript@5.9.3)))
+        version: 2.1.3(vitest@2.1.3)
       '@vitest/ui':
         specifier: 2.1.3
         version: 2.1.3(vitest@2.1.3)
@@ -468,22 +468,22 @@ packages:
     peerDependencies:
       react: '>=16.8.0'
 
-  '@edifice.io/bootstrap@2.6.20-develop.20261221175844':
+  '@edifice.io/bootstrap@2.6.20-develop-integration.20261217174938':
     resolution:
       {
-        integrity: sha512-TZMNrHmULQ8BQgT8givV68G7gq4nJFRuq+Q1XBkq3HwunE52dA2HN5xlu4AnXR1Xte5SLJhYluvPxlbyAeJesQ==,
+        integrity: sha512-dseRrFEDdB4Y1gBXSMIheRr2iH1BACCrIV5rLe2mgqkc837Nt6/5JIvkRKoSjY13t2oQLsjFhnhrBg9LaDV1PA==,
       }
 
-  '@edifice.io/client@2.6.20-develop.20261221175844':
+  '@edifice.io/client@2.6.20-develop-integration.20261217174938':
     resolution:
       {
-        integrity: sha512-/5A6Y1egF7mdEEq5wdu3po3gXHZBgGzV9u9zuN6c8fcAB5uLkJz77cJCevirn7kY/LEE3l2FN1ZSw6E3zNw2jA==,
+        integrity: sha512-5vMCOcOlAtv+iQ9Unk58fSyF0LP9wOBfQtGm90d0kW7N8xjJmSIo0zuDGtRRg7Bu9xDbjpV8EF5E/8uQIqx3YQ==,
       }
 
-  '@edifice.io/react@2.6.20-develop.20261221175844':
+  '@edifice.io/react@2.6.20-develop-integration.20261217174938':
     resolution:
       {
-        integrity: sha512-6DwUm3+b7X/Yf9LI3dEhYYnL+v7q6aOiTNdJFmR66ua8cNGy7N88VtKuu3kXu3fUjOqOw2tQBSxLWgBh9gZsDA==,
+        integrity: sha512-Sz5htFpQltY6Ag4rt/IPgKJTAoRLAv4dkVf13Zc/xTt7G7ZPbHd0ADs59xJTfZ8GvWZOURkXkmaYUcYayoZlww==,
       }
     peerDependencies:
       '@react-spring/web': 9.7.5
@@ -493,13 +493,13 @@ packages:
       react-hook-form: 7.71.1
       react-i18next: 14.1.3
 
-  '@edifice.io/tiptap-extensions@2.6.20-develop.20261221175844':
+  '@edifice.io/tiptap-extensions@2.6.20-develop-integration.20261217174938':
     resolution:
       {
-        integrity: sha512-aCviOgkE8Le6Qv+Bjexc7AlcTsBOPV+yq4aL22td46odxZDEuZG/LhOyrm5NTjfO8gw/bloH3A/np4gu3qTorg==,
+        integrity: sha512-JLHokf1D4YPyXRLBnweapk7PwG3rZMTjEBmzcVJIk9RJmXKsLN9BeFW0IdLRcJdHQ/RdQzQc51fiBM5oEJRANg==,
       }
     peerDependencies:
-      '@edifice.io/utilities': 2.6.20-develop.20261221175844
+      '@edifice.io/utilities': 2.6.20-develop-integration.20261217174938
       '@tiptap/core': 3.32.0
       '@tiptap/extension-blockquote': 3.32.0
       '@tiptap/extension-bold': 3.32.0
@@ -524,10 +524,10 @@ packages:
       '@tiptap/pm': 3.32.0
       '@tiptap/starter-kit': 3.32.0
 
-  '@edifice.io/utilities@2.6.20-develop.20261221175844':
+  '@edifice.io/utilities@2.6.20-develop-integration.20261217174938':
     resolution:
       {
-        integrity: sha512-tKmMaYnk3WDO+UvJr2Snto5utg10aHIOuhzQ/8djZFlSGi/DwW+yHa1Ua32W7LE+O7kQ+/4FRnuOK2B5jL5kRQ==,
+        integrity: sha512-LKZPvVZYSV++Zv9ImVDC6dUVs9XbymjBJLeo7bgQ7kTrXL2ccLxmedLTYLMEJOG1EhRMsC1yTt8WEw2mJobfAA==,
       }
 
   '@emnapi/core@1.11.3':
@@ -6421,29 +6421,29 @@ snapshots:
       react: 18.3.1
       tslib: 2.9.1
 
-  '@edifice.io/bootstrap@2.6.20-develop.20261221175844':
+  '@edifice.io/bootstrap@2.6.20-develop-integration.20261217174938':
     dependencies:
       '@popperjs/core': 2.11.8
       bootstrap: 5.3.8(@popperjs/core@2.11.8)
 
-  '@edifice.io/client@2.6.20-develop.20261221175844':
+  '@edifice.io/client@2.6.20-develop-integration.20261217174938':
     dependencies:
-      '@edifice.io/utilities': 2.6.20-develop.20261221175844
+      '@edifice.io/utilities': 2.6.20-develop-integration.20261217174938
       axios: 1.13.4
       core-js: 3.48.0
       ua-parser-js: 2.0.9
     transitivePeerDependencies:
       - debug
 
-  '@edifice.io/react@2.6.20-develop.20261221175844(@react-spring/web@9.7.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@tanstack/react-query@5.90.21(react@18.3.1))(@tiptap/extension-bold@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0)))(@tiptap/extension-document@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0)))(@tiptap/extension-paragraph@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0)))(@tiptap/extension-text@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0)))(@tiptap/html@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(happy-dom@20.14.6))(@types/react-dom@18.3.1)(@types/react@18.3.11)(katex@0.18.10)(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.71.2(react@18.3.1))(react-i18next@14.1.0(i18next@23.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)':
+  '@edifice.io/react@2.6.20-develop-integration.20261217174938(@react-spring/web@9.7.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@tanstack/react-query@5.90.21(react@18.3.1))(@tiptap/extension-bold@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0)))(@tiptap/extension-document@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0)))(@tiptap/extension-paragraph@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0)))(@tiptap/extension-text@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0)))(@tiptap/html@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(happy-dom@20.14.6))(@types/react-dom@18.3.1)(@types/react@18.3.11)(katex@0.18.10)(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.71.2(react@18.3.1))(react-i18next@14.1.0(i18next@23.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)':
     dependencies:
       '@ant-design/icons': 5.4.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@dnd-kit/core': 6.3.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@dnd-kit/sortable': 8.0.0(@dnd-kit/core@6.3.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)
       '@dnd-kit/utilities': 3.2.2(react@18.3.1)
-      '@edifice.io/bootstrap': 2.6.20-develop.20261221175844
-      '@edifice.io/tiptap-extensions': 2.6.20-develop.20261221175844(lwctuwgfsg5y7cgs5ecmxfhqdi)
-      '@edifice.io/utilities': 2.6.20-develop.20261221175844
+      '@edifice.io/bootstrap': 2.6.20-develop-integration.20261217174938
+      '@edifice.io/tiptap-extensions': 2.6.20-develop-integration.20261217174938(hxrvlypy2leo6c5z7v5pwrd3qa)
+      '@edifice.io/utilities': 2.6.20-develop-integration.20261217174938
       '@floating-ui/dom': 1.6.0
       '@floating-ui/react': 0.26.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@popperjs/core': 2.11.8
@@ -6517,9 +6517,9 @@ snapshots:
       - luxon
       - moment
 
-  '@edifice.io/tiptap-extensions@2.6.20-develop.20261221175844(lwctuwgfsg5y7cgs5ecmxfhqdi)':
+  '@edifice.io/tiptap-extensions@2.6.20-develop-integration.20261217174938(hxrvlypy2leo6c5z7v5pwrd3qa)':
     dependencies:
-      '@edifice.io/utilities': 2.6.20-develop.20261221175844
+      '@edifice.io/utilities': 2.6.20-develop-integration.20261217174938
       '@tiptap/core': 3.32.0(@tiptap/pm@3.32.0)
       '@tiptap/extension-blockquote': 3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)
       '@tiptap/extension-bold': 3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))
@@ -6544,7 +6544,7 @@ snapshots:
       '@tiptap/pm': 3.32.0
       '@tiptap/starter-kit': 3.32.0
 
-  '@edifice.io/utilities@2.6.20-develop.20261221175844': {}
+  '@edifice.io/utilities@2.6.20-develop-integration.20261217174938': {}
 
   '@emnapi/core@1.11.3':
     dependencies:
@@ -7174,7 +7174,7 @@ snapshots:
 
   '@tiptap/extension-bubble-menu@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)':
     dependencies:
-      '@floating-ui/dom': 1.6.0
+      '@floating-ui/dom': 1.8.1
       '@tiptap/core': 3.32.0(@tiptap/pm@3.32.0)
       '@tiptap/pm': 3.32.0
 
@@ -7566,7 +7566,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vitest/coverage-v8@2.1.3(vitest@2.1.3(@types/node@18.19.55)(@vitest/ui@2.1.3)(happy-dom@20.14.6)(jsdom@25.0.1)(msw@2.12.10(@types/node@18.19.55)(typescript@5.9.3)))':
+  '@vitest/coverage-v8@2.1.3(vitest@2.1.3)':
     dependencies:
       '@ampproject/remapping': 2.3.0
       '@bcoe/v8-coverage': 0.2.3
