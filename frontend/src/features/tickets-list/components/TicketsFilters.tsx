@@ -265,6 +265,8 @@ export function TicketsFilters({
   filtersRef.current = filters;
 
   useEffect(() => {
+    // Skip the no-op call on mount: it would reset the page restored from the session.
+    if (debouncedSearch === filtersRef.current.search) return;
     onChange({ ...filtersRef.current, search: debouncedSearch });
   }, [debouncedSearch, onChange]);
 
