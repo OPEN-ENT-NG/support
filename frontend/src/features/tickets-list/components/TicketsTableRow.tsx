@@ -1,6 +1,6 @@
 import { Checkbox, Table } from '@edifice.io/react';
 import { memo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { School, Ticket } from '~/models';
 import { ticketTableColumns } from './TicketTableColumns';
 
@@ -19,7 +19,7 @@ const TicketsTableRow = memo(function TicketsTableRow({
   ticketSelected,
   canMultiSelect,
 }: TicketRowProps) {
-  const navigate = useNavigate();
+  const ticketPath = `/tickets/${ticket.id}`;
 
   return (
     <Table.Tr>
@@ -32,14 +32,15 @@ const TicketsTableRow = memo(function TicketsTableRow({
         </Table.Td>
       )}
       {ticketTableColumns.map((column) => (
-        <Table.Td
-          role="button"
-          key={column.id}
-          onClick={() => navigate(`/tickets/${ticket.id}`)}
-        >
-          <div style={{ width: column.width }}>
+        <Table.Td key={column.id} className="position-relative">
+          {/* stretched-link keeps the whole cell clickable, padding included */}
+          <Link
+            to={ticketPath}
+            className="d-block stretched-link text-reset text-decoration-none"
+            style={{ width: column.width }}
+          >
             {column.cell ? column.cell(ticket, school) : ticket[column.id]}
-          </div>
+          </Link>
         </Table.Td>
       ))}
     </Table.Tr>
