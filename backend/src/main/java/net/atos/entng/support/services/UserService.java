@@ -27,6 +27,10 @@ import java.util.List;
 
 public interface UserService {
 
+    /**
+     * @param handler receives the local admins of the structure (id, login, username, type),
+     *                or null when the directory does not answer
+     */
     public void getLocalAdministrators(String structure, Handler<JsonArray> handler);
 
     /**

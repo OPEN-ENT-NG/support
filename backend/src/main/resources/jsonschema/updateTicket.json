@@ -26,6 +26,13 @@
     "newComment": {
       "type": "string"
     },
+    "mentions": {
+      "description": "Ids of the users mentioned in newComment",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "attachments": {
       "type": "array",
       "additionalProperties": false,
