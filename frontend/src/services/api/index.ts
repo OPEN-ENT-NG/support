@@ -7,6 +7,7 @@ import {
   UserInfo,
   TicketEvent,
   TicketComment,
+  TicketAdmin,
   CreateTicket,
   UpdateTicket,
   TicketAttachment,
@@ -62,6 +63,12 @@ export function getCommentsById(ticketId: string): Promise<TicketComment[]> {
   return odeServices
     .http()
     .get(`${tickets_api_base_url}/ticket/${ticketId}/comments`, {});
+}
+
+export function getTicketAdmins(ticketId: string): Promise<TicketAdmin[]> {
+  return odeServices
+    .http()
+    .get(`${tickets_api_base_url}/ticket/${ticketId}/admins`, {});
 }
 
 export function getUserProfile(userId: string): Promise<{ profile: string }> {

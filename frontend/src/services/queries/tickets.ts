@@ -3,6 +3,7 @@ import {
   SortableTicketField,
   SortOrder,
   Ticket,
+  TicketAdmin,
   TicketApiCode,
   TicketType,
 } from '~/models';
@@ -11,6 +12,7 @@ import {
   getBugTrackerIssueById,
   getCommentsById,
   getEventsById,
+  getTicketAdmins,
   getTicketById,
   getTickets,
   getTicketsPerPage,
@@ -31,6 +33,8 @@ export const ticketsQueryKeys = {
     [ticketsQueryKeys.all(), ticketId, 'events'] as const,
   attachmentsById: (ticketId: string) =>
     [ticketsQueryKeys.all(), ticketId, 'attachments'] as const,
+  adminsById: (ticketId: string) =>
+    [ticketsQueryKeys.all(), ticketId, 'admins'] as const,
   list: (
     page?: number,
     status?: TicketApiCode[],
@@ -118,6 +122,21 @@ export const useTicketAttachments = (ticketId: string | undefined) => {
     enabled: !!ticketId,
   });
   return data ?? [];
+};
+
+const NO_TICKET_ADMINS: TicketAdmin[] = [];
+
+/**
+ * Local admins of the ticket's school. The route is reserved to admins,
+ * so callers must only enable it for them.
+ */
+export const useTicketAdmins = (ticketId: string, enabled: boolean) => {
+  const { data } = useQuery({
+    queryKey: ticketsQueryKeys.adminsById(ticketId),
+    queryFn: () => getTicketAdmins(ticketId),
+    enabled,
+  });
+  return data ?? NO_TICKET_ADMINS;
 };
 
 export const useBugTrackerIssue = (ticketId: string | undefined) => {
