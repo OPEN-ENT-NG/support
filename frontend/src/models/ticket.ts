@@ -157,7 +157,15 @@ export type UpdateTicket = {
   school_id?: string;
   status?: TicketApiCode;
   newComment?: string;
+  /** Ids of the admins mentioned in newComment */
+  mentions?: string[];
   attachments?: TicketAttachment[];
+};
+
+/** A local admin of the ticket's school */
+export type TicketAdmin = {
+  id: string;
+  username: string;
 };
 
 /**

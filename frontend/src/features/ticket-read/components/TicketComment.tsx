@@ -2,6 +2,7 @@ import { Avatar, Flex } from '@edifice.io/react';
 import { Editor } from '@edifice.io/react/editor';
 import { TicketComment as TicketCommentType } from '~/models';
 import { getAvatarURL } from '~/utils/getAvatarURL';
+import { MENTION_READ_EXTENSIONS } from '../utils/mention';
 import { FormattedDate } from './FormattedDate';
 
 type TicketCommentProps = {
@@ -32,6 +33,7 @@ export function TicketComment({ comment }: TicketCommentProps) {
           content={comment.content}
           mode="read"
           variant="ghost"
+          extensions={MENTION_READ_EXTENSIONS}
         />
       </Flex>
     </Flex>

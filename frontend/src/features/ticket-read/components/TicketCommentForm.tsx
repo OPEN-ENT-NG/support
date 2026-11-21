@@ -1,14 +1,25 @@
-import { Avatar, Button, Flex, Loading, useToast } from '@edifice.io/react';
+import {
+  Avatar,
+  Button,
+  Flex,
+  Loading,
+  useIsAdmlcOrAdmc,
+  useToast,
+  useUser,
+} from '@edifice.io/react';
 import { Editor, EditorRef } from '@edifice.io/react/editor';
 import { IconUndo } from '@edifice.io/react/icons';
 import { useMutation } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Ticket, TicketAttachment } from '~/models';
 import { useI18n } from '~/hooks/usei18n';
 import { queryClient } from '~/services/queryClient';
 import { updateTicket } from '~/services';
-import { ticketsQueryKeys } from '~/services/queries';
+import { ticketsQueryKeys, useTicketAdmins } from '~/services/queries';
 import { buildAttachmentsFromEditor } from '~/utils';
+import { useCommentMention } from '../hooks/useCommentMention';
+import { getMentionedIds } from '../utils/mention';
+import { MentionSuggestions } from './MentionSuggestions';
 
 type TiptapEditor = { commands: { clearContent: () => void } };
 
@@ -29,10 +40,20 @@ export function TicketCommentForm({
   const editorRef = useRef<EditorRef>(null);
   const toast = useToast();
 
+  const { user } = useUser();
+  const { isAdmlcOrAdmc } = useIsAdmlcOrAdmc();
+  const ticketAdmins = useTicketAdmins(String(ticket.id), isAdmlcOrAdmc);
+  const mentionableAdmins = useMemo(
+    () => ticketAdmins.filter((admin) => admin.id !== user?.userId),
+    [ticketAdmins, user?.userId],
+  );
+  const mention = useCommentMention(mentionableAdmins);
+
   const mutation = useMutation({
     mutationFn: (attachments: TicketAttachment[]) =>
       updateTicket(ticket!.id, {
         newComment: contentRef.current,
+        mentions: getMentionedIds(contentRef.current),
         attachments,
       }),
     onSuccess: () => {
@@ -78,6 +99,11 @@ export function TicketCommentForm({
               contentRef.current = editor.getHTML();
               setIsEmpty(editor.isEmpty);
             }}
+            extensions={mention.extensions}
+          />
+          <MentionSuggestions
+            suggestion={mention.suggestion}
+            container={mention.popupElement}
           />
         </div>
         <Flex justify="end">

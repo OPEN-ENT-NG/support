@@ -53,6 +53,7 @@ import net.atos.entng.support.filters.Admin;
 import net.atos.entng.support.filters.AdminOfTicketsStructure;
 import net.atos.entng.support.filters.OwnerOrLocalAdmin;
 import net.atos.entng.support.helpers.CSVHelper;
+import net.atos.entng.support.helpers.MentionHelper;
 import net.atos.entng.support.helpers.PromiseHelper;
 import net.atos.entng.support.helpers.RequestHelper;
 import net.atos.entng.support.helpers.UserInfosHelper;
@@ -150,7 +151,7 @@ public class TicketController extends ControllerHelper {
 
                             ticket.put("category_label", categoryLabel != null ? categoryLabel : displayName);
 
-                            final Handler<Either<String,Ticket>> handler = getCreateOrUpdateTicketHandler(request, user, ticket, null);
+                            final Handler<Either<String,Ticket>> handler = getCreateOrUpdateTicketHandler(request, user, ticket, null, null);
                             ticketServiceSql.createTicket(ticket, attachments, user, I18n.acceptLanguage(request), eventHelper.onCreateResource(request, RESOURCE_NAME, handler));
                         })
                         .onFailure(err -> {
@@ -168,7 +169,7 @@ public class TicketController extends ControllerHelper {
 
     private Handler<Either<String, Ticket>> getCreateOrUpdateTicketHandler(final HttpServerRequest request,
                                                                                final UserInfos user, final JsonObject ticket,
-                                                                               final String ticketId) {
+                                                                               final String ticketId, final JsonArray mentions) {
 
         return event -> {
             if (event.isRight()) {
@@ -234,7 +235,7 @@ public class TicketController extends ControllerHelper {
                                 commentSentToBugtracker = true;
                             }
                         }
-                        notifyTicketUpdated(request, ticketId, user, response);
+                        notifyTicketUpdated(request, ticketId, user, response, mentions);
                         if (escalationService != null && attachments != null && attachments.size() > 0) {
                             if (escalationService.getBugTrackerType().getBugTrackerSyncType()
                                     == BugTrackerSyncType.ASYNC && !commentSentToBugtracker) {
@@ -399,6 +400,7 @@ public class TicketController extends ControllerHelper {
         UserUtils.getUserInfos(eb, request, user -> {
             if (user != null) {
                 RequestUtils.bodyToJson(request, pathPrefix + "updateTicket", ticket -> {
+                    final JsonArray mentions = removeCommentMentions(ticket);
 
                     if (ticket.containsKey("category")) {
                         eb.request("portal", new JsonObject().put("action", "getI18n"))
@@ -416,7 +418,7 @@ public class TicketController extends ControllerHelper {
                                     ticket.put("category_label", categoryLabel != null ? categoryLabel : displayName);
 
                                     ticketServiceSql.updateTicket(ticketId, ticket, user,
-                                            getCreateOrUpdateTicketHandler(request, user, ticket, ticketId));
+                                            getCreateOrUpdateTicketHandler(request, user, ticket, ticketId, mentions));
                                 }).onFailure(err -> {
                                     String errorMessage = "[Support@TicketController::updateTicket] Failed to fill ticket without category label : ";
                                     log.error(errorMessage + err.getMessage());
@@ -424,7 +426,7 @@ public class TicketController extends ControllerHelper {
                                 });
                     } else {
                         ticketServiceSql.updateTicket(ticketId, ticket, user,
-                                getCreateOrUpdateTicketHandler(request, user, ticket, ticketId));
+                                getCreateOrUpdateTicketHandler(request, user, ticket, ticketId, mentions));
                     }
                 });
             } else {
@@ -469,13 +471,15 @@ public class TicketController extends ControllerHelper {
     }
 
     /**
-     * Notify owner and local administrators that the ticket has been updated
+     * Notify owner and local administrators that the ticket has been updated.
+     * The admins mentioned in the new comment get the "ticket-mentioned" notification instead.
+     *
+     * @param mentions ids of the users mentioned in the new comment, may be null
      */
     private void notifyTicketUpdated(final HttpServerRequest request, final String ticketId,
-                                     final UserInfos user, final Ticket response) {
+                                     final UserInfos user, final Ticket response, final JsonArray mentions) {
 
         final String eventType = TICKET_UPDATED_EVENT_TYPE;
-        final String notificationName = "ticket-updated";
 
         try {
             final String ticketSubject = response.subject;
@@ -504,39 +508,60 @@ public class TicketController extends ControllerHelper {
                         }
                     }
 
-                    List<String> recipients = new ArrayList<>(recipientSet);
+                    Set<String> mentionedAdminIds = MentionHelper.getMentionedAdminIds(mentions, event, user.getUserId());
+                    recipientSet.removeAll(mentionedAdminIds);
 
-                    if (!recipients.isEmpty()) {
-                        JsonObject params = new JsonObject();
-                        params.put("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType());
-                        params.put("ticketUri", "/support/tickets/" + ticketId)
-                                .put("username", user.getUsername())
-                                .put("ticketid", ticketId)
-                                .put("ticketsubject", shortenSubject(ticketSubject));
-                        params.put("resourceUri", params.getString("ticketUri"));
-
-                        JsonObject pushNotif = new JsonObject()
-                                .put("title", "push-notif.support." + notificationName)
-                                .put("body", I18n.getInstance()
-                                        .translate(
-                                                "push-notif." + notificationName + ".body",
-                                                request != null ? getHost(request) : I18n.DEFAULT_DOMAIN,
-                                                request != null ? I18n.acceptLanguage(request) : "fr",
-                                                user.getUsername(),
-                                                ticketId
-                                        ));
-                        params.put("pushNotif", pushNotif);
-
-                        log.info("Sending notification to " + ticketId);
-
-                        notification.notifyTimeline(request, "support." + notificationName, user, recipients, params);
-                    }
+                    sendTicketNotification(request, user, "ticket-updated", ticketId, ticketSubject, recipientSet);
+                    sendTicketNotification(request, user, "ticket-mentioned", ticketId, ticketSubject, mentionedAdminIds);
                 }
             });
 
         } catch (Exception e) {
             log.error("Unable to send timeline " + eventType + " notification.", e);
         }
+    }
+
+    private void sendTicketNotification(final HttpServerRequest request, final UserInfos user,
+                                        final String notificationName, final String ticketId,
+                                        final String ticketSubject, final Set<String> recipients) {
+        if (recipients.isEmpty()) {
+            return;
+        }
+
+        JsonObject params = new JsonObject();
+        params.put("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType());
+        params.put("ticketUri", "/support/tickets/" + ticketId)
+                .put("username", user.getUsername())
+                .put("ticketid", ticketId)
+                .put("ticketsubject", shortenSubject(ticketSubject));
+        params.put("resourceUri", params.getString("ticketUri"));
+
+        JsonObject pushNotif = new JsonObject()
+                .put("title", "push-notif.support." + notificationName)
+                .put("body", I18n.getInstance()
+                        .translate(
+                                "push-notif." + notificationName + ".body",
+                                request != null ? getHost(request) : I18n.DEFAULT_DOMAIN,
+                                request != null ? I18n.acceptLanguage(request) : "fr",
+                                user.getUsername(),
+                                ticketId
+                        ));
+        params.put("pushNotif", pushNotif);
+
+        log.info("Sending " + notificationName + " notification for ticket " + ticketId);
+
+        notification.notifyTimeline(request, "support." + notificationName, user, new ArrayList<>(recipients), params);
+    }
+
+    /**
+     * Removes the mentions from the update body: they are not a ticket column.
+     * Mentions only make sense with a new comment, so they are dropped without one.
+     */
+    private static JsonArray removeCommentMentions(final JsonObject ticket) {
+        final JsonArray mentions = ticket.getJsonArray("mentions", null);
+        ticket.remove("mentions");
+        final String newComment = ticket.getString("newComment");
+        return newComment == null || newComment.trim().isEmpty() ? null : mentions;
     }
 
     @Get("/ticket/:id")
@@ -564,6 +589,60 @@ public class TicketController extends ControllerHelper {
 
     }
 
+    @Get("/ticket/:id/admins")
+    @ApiDoc("List the local admins of the ticket's school, i.e. the users an admin can mention on the ticket")
+    @SecuredAction(value = "support.manager", type = ActionType.RESOURCE)
+    @ResourceFilter(OwnerOrLocalAdmin.class)
+    public void listTicketAdmins(final HttpServerRequest request) {
+        final String ticketId = request.params().get("id");
+        UserUtils.getUserInfos(eb, request, user -> {
+            if (user == null || !isLocalOrSuperAdmin(user)) {
+                unauthorized(request);
+                return;
+            }
+            ticketServiceSql.getTicketsFromListId(Collections.singletonList(ticketId))
+                    .onSuccess(tickets -> {
+                        if (tickets.isEmpty()) {
+                            notFound(request);
+                            return;
+                        }
+                        final String schoolId = tickets.getJsonObject(0).getString("school_id");
+                        userService.getLocalAdministrators(schoolId, admins -> {
+                            if (admins == null) {
+                                log.error("[Support@TicketController::listTicketAdmins] No answer from the directory for school " + schoolId);
+                                renderError(request, new JsonObject());
+                                return;
+                            }
+                            renderJson(request, toTicketAdmins(admins));
+                        });
+                    })
+                    .onFailure(err -> {
+                        log.error("[Support@TicketController::listTicketAdmins] Failed to get ticket " + ticketId + " : " + err.getMessage());
+                        renderError(request, new JsonObject());
+                    });
+        });
+    }
+
+    private static boolean isLocalOrSuperAdmin(final UserInfos user) {
+        final Map<String, UserInfos.Function> functions = user.getFunctions();
+        return functions != null
+                && (functions.containsKey(DefaultFunctions.ADMIN_LOCAL) || functions.containsKey(DefaultFunctions.SUPER_ADMIN));
+    }
+
+    /**
+     * Keeps only the id and display name: the directory also returns the admins' login.
+     */
+    private static JsonArray toTicketAdmins(final JsonArray admins) {
+        final JsonArray ticketAdmins = new JsonArray();
+        for (Object o : admins) {
+            if (!(o instanceof JsonObject)) continue;
+            final JsonObject admin = (JsonObject) o;
+            ticketAdmins.add(new JsonObject()
+                    .put("id", admin.getString("id"))
+                    .put("username", admin.getString("username")));
+        }
+        return ticketAdmins;
+    }
 
     @Get("/tickets")
     @ApiDoc("If current user is local admin, get all tickets. Otherwise, get my tickets")
@@ -800,7 +879,7 @@ public class TicketController extends ControllerHelper {
                     notifyTicket.subject = ticket.getString("subject");
                     notifyTicket.ownerId = ticket.getString("owner");
                     notifyTicket.schoolId = ticket.getString("school_id");
-                    notifyTicketUpdated(null, ticketId, user, notifyTicket);
+                    notifyTicketUpdated(null, ticketId, user, notifyTicket, null);
                 }
                 message.reply(new JsonObject().put("status", "OK"));
             }
