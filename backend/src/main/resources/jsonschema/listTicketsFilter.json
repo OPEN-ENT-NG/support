@@ -52,6 +52,10 @@
         "ME",
         "OTHER"
       ]
+    },
+    "assignedToMe": {
+      "description": "Only the tickets assigned to the current admin",
+      "type": "boolean"
     }
   }
 }

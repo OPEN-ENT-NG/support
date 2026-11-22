@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["assignee"],
+  "properties": {
+    "assignee": {
+      "description": "Id of the local admin to assign the ticket to, or null to remove the assignment",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 36
+    }
+  }
+}
