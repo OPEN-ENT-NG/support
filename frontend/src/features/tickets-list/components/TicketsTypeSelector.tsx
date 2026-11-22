@@ -15,6 +15,7 @@ export function TicketsTypeSelector({ filters, onChange }: Props) {
     { label: t('support.type.selector.all'), value: 'all' },
     { label: t('support.ticket.status.my.demands'), value: 'mine' },
     { label: t('support.ticket.status.other.demands'), value: 'other' },
+    { label: t('support.type.selector.assigned'), value: 'assigned' },
   ];
 
   const handleChange = useCallback(

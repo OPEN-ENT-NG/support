@@ -3,7 +3,6 @@ import {
   Button,
   Flex,
   Loading,
-  useIsAdmlcOrAdmc,
   useToast,
   useUser,
 } from '@edifice.io/react';
@@ -12,6 +11,7 @@ import { IconUndo } from '@edifice.io/react/icons';
 import { useMutation } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
 import { Ticket, TicketAttachment } from '~/models';
+import { useIsTicketAdmin } from '~/hooks/useIsTicketAdmin';
 import { useI18n } from '~/hooks/usei18n';
 import { queryClient } from '~/services/queryClient';
 import { updateTicket } from '~/services';
@@ -41,8 +41,8 @@ export function TicketCommentForm({
   const toast = useToast();
 
   const { user } = useUser();
-  const { isAdmlcOrAdmc } = useIsAdmlcOrAdmc();
-  const ticketAdmins = useTicketAdmins(String(ticket.id), isAdmlcOrAdmc);
+  const isTicketAdmin = useIsTicketAdmin(ticket.school_id);
+  const ticketAdmins = useTicketAdmins(String(ticket.id), isTicketAdmin);
   const mentionableAdmins = useMemo(
     () => ticketAdmins.filter((admin) => admin.id !== user?.userId),
     [ticketAdmins, user?.userId],

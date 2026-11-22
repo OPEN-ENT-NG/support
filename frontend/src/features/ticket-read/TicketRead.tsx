@@ -7,7 +7,7 @@ import {
 } from '@edifice.io/react';
 import { IconArrowLeft } from '@edifice.io/react/icons';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useTicketFormOptions, useUserScope } from '~/hooks';
+import { useIsTicketAdmin, useTicketFormOptions } from '~/hooks';
 import { TicketComment, TicketEvent } from '~/models';
 import { useUserProfile } from '~/services/queries';
 import {
@@ -52,7 +52,7 @@ export function TicketRead() {
   const ticket = useTicket(ticketId);
   const userProfile = useUserProfile(ticket?.owner);
   const { avatar } = useUser();
-  const scope = useUserScope();
+  const isTicketAdmin = useIsTicketAdmin(ticket?.school_id);
   const { categories, schoolOptions } = useTicketFormOptions();
   const { t } = useI18n();
   const { control, errors, isPending, onSubmit } = useTicketEditForm(ticket);
@@ -66,8 +66,6 @@ export function TicketRead() {
   if (ticket === undefined) {
     return <LoadingScreen />;
   }
-
-  const canEditAllStatuses = scope === null || scope.includes(ticket.school_id);
 
   const timelineItems = sortTimelineItems(events, comments);
 
@@ -108,7 +106,7 @@ export function TicketRead() {
               ?.replace('/api/v2/tickets/', '/agent/tickets/')
               ?.replace('.json', '')}
             isPending={isPending}
-            canEditAllStatuses={canEditAllStatuses}
+            isTicketAdmin={isTicketAdmin}
           />
         </Flex>
       </div>

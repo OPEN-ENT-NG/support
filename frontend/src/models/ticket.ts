@@ -33,6 +33,9 @@ export type ApiTicket = {
   last_issue_update: string | null;
   short_desc: string;
   total_results: number;
+  /** Only in the ticket detail returned to admins */
+  assignee?: string | null;
+  assignee_name?: string | null;
 };
 
 export type Ticket = {
@@ -56,6 +59,9 @@ export type Ticket = {
   last_issue_update: string | null;
   short_desc: string;
   total_results: number;
+  /** Only in the ticket detail returned to admins */
+  assignee?: string | null;
+  assignee_name?: string | null;
 };
 
 export type TicketCardAttachment = {
@@ -188,7 +194,7 @@ export function mapApiProfileToProfile(
   return API_PROFILE_TO_PROFILE[apiProfile] ?? apiProfile;
 }
 
-export type TicketType = 'all' | 'mine' | 'other';
+export type TicketType = 'all' | 'mine' | 'other' | 'assigned';
 
 export type TicketComment = {
   id: number;

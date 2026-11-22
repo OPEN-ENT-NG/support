@@ -22,6 +22,7 @@ import {
   type Ticket,
 } from '~/models';
 import { SearchableDropdown } from '~/components/SearchableDropdown';
+import { TicketAssigneeSelect } from './TicketAssigneeSelect';
 
 export type TicketEditFormValues = {
   school_id: string;
@@ -48,7 +49,7 @@ type TicketEditFormProps = {
   bugTrackerIssueId?: number | string;
   bugTrackerIssueUrl?: string;
   isPending: boolean;
-  canEditAllStatuses: boolean;
+  isTicketAdmin: boolean;
 };
 
 function CopyableInput({
@@ -171,25 +172,25 @@ export function TicketEditForm({
   bugTrackerIssueId,
   bugTrackerIssueUrl,
   isPending,
-  canEditAllStatuses,
+  isTicketAdmin,
 }: TicketEditFormProps) {
   const { t } = useI18n();
 
   const statusOptions = useMemo(
     () =>
-      (canEditAllStatuses
+      (isTicketAdmin
         ? STATUS_OPTIONS
         : STATUS_OPTIONS.filter((o) => o.value === RESOLVED_STATUS_CODE)
       ).map((o) => ({ label: t(o.label), value: o.value })),
-    [canEditAllStatuses, t],
+    [isTicketAdmin, t],
   );
 
   const statusValueOptions = useMemo(
     () =>
-      !canEditAllStatuses
+      !isTicketAdmin
         ? STATUS_OPTIONS.map((o) => ({ label: t(o.label), value: o.value }))
         : undefined,
-    [canEditAllStatuses, t],
+    [isTicketAdmin, t],
   );
 
   return (
@@ -273,6 +274,8 @@ export function TicketEditForm({
         isPending={isPending}
         onSubmit={onSubmit}
       />
+
+      {isTicketAdmin && <TicketAssigneeSelect ticket={ticket} />}
 
       <FormControl id="created">
         <Label>{t('support.ticket.form.created.label')}</Label>
