@@ -513,8 +513,8 @@ public class TicketController extends ControllerHelper {
                     Set<String> mentionedAdminIds = MentionHelper.getMentionedAdminIds(mentions, event, user.getUserId());
                     recipientSet.removeAll(mentionedAdminIds);
 
-                    sendTicketNotification(request, user, "ticket-updated", ticketId, ticketSubject, recipientSet);
-                    sendTicketNotification(request, user, "ticket-mentioned", ticketId, ticketSubject, mentionedAdminIds);
+                    sendTicketNotification(request, user, "ticket-updated", ticketId, ticketSubject, recipientSet, false);
+                    sendTicketNotification(request, user, "ticket-mentioned", ticketId, ticketSubject, mentionedAdminIds, true);
                 }
             });
 
@@ -523,14 +523,23 @@ public class TicketController extends ControllerHelper {
         }
     }
 
+    /**
+     * @param disableAntiFlood the timeline drops any notification sent by the same user within 3 seconds:
+     *                         true for the notifications sent to chosen people (mention, assignment),
+     *                         which often follow another notification of the same action.
+     */
     private void sendTicketNotification(final HttpServerRequest request, final UserInfos user,
                                         final String notificationName, final String ticketId,
-                                        final String ticketSubject, final Set<String> recipients) {
+                                        final String ticketSubject, final Set<String> recipients,
+                                        final boolean disableAntiFlood) {
         if (recipients.isEmpty()) {
             return;
         }
 
         JsonObject params = new JsonObject();
+        if (disableAntiFlood) {
+            params.put("disableAntiFlood", true);
+        }
         params.put("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType());
         params.put("ticketUri", "/support/tickets/" + ticketId)
                 .put("username", user.getUsername())
@@ -679,7 +688,7 @@ public class TicketController extends ControllerHelper {
                     .onSuccess(v -> {
                         if (assigneeId != null && !assigneeId.equals(user.getUserId())) {
                             sendTicketNotification(request, user, "ticket-assigned", ticketId, ticket.getString("subject"),
-                                    Collections.singleton(assigneeId));
+                                    Collections.singleton(assigneeId), true);
                         }
                         renderJson(request, new JsonObject().put("assignee", assigneeId).put("assignee_name", assigneeName));
                     })
