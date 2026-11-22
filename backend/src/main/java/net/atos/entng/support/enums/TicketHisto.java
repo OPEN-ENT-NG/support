@@ -16,7 +16,8 @@ public enum TicketHisto
     COMMENT(3),
     ESCALATION(4),
     REMOTE_COMMENT(5),
-    REMOTE_UPDATED(6);
+    REMOTE_UPDATED(6),
+    ASSIGNED(7);
 
 	private final int eventType;
 

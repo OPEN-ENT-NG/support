@@ -52,11 +52,13 @@ import net.atos.entng.support.export.TicketsCSVExport;
 import net.atos.entng.support.filters.Admin;
 import net.atos.entng.support.filters.AdminOfTicketsStructure;
 import net.atos.entng.support.filters.OwnerOrLocalAdmin;
+import net.atos.entng.support.helpers.AssigneeHelper;
 import net.atos.entng.support.helpers.CSVHelper;
 import net.atos.entng.support.helpers.MentionHelper;
 import net.atos.entng.support.helpers.PromiseHelper;
 import net.atos.entng.support.helpers.RequestHelper;
 import net.atos.entng.support.helpers.UserInfosHelper;
+import net.atos.entng.support.model.Event;
 import net.atos.entng.support.model.I18nConfig;
 import net.atos.entng.support.model.TicketFilterParams;
 import net.atos.entng.support.services.EscalationService;
@@ -590,13 +592,13 @@ public class TicketController extends ControllerHelper {
     }
 
     @Get("/ticket/:id/admins")
-    @ApiDoc("List the local admins of the ticket's school, i.e. the users an admin can mention on the ticket")
+    @ApiDoc("List the local admins of the ticket's school, i.e. the users an admin can mention on the ticket or assign it to")
     @SecuredAction(value = "support.manager", type = ActionType.RESOURCE)
-    @ResourceFilter(OwnerOrLocalAdmin.class)
+    @ResourceFilter(AdminOfTicketsStructure.class)
     public void listTicketAdmins(final HttpServerRequest request) {
         final String ticketId = request.params().get("id");
         UserUtils.getUserInfos(eb, request, user -> {
-            if (user == null || !isLocalOrSuperAdmin(user)) {
+            if (user == null) {
                 unauthorized(request);
                 return;
             }
@@ -618,6 +620,71 @@ public class TicketController extends ControllerHelper {
                     })
                     .onFailure(err -> {
                         log.error("[Support@TicketController::listTicketAdmins] Failed to get ticket " + ticketId + " : " + err.getMessage());
+                        renderError(request, new JsonObject());
+                    });
+        });
+    }
+
+    @Put("/ticket/:id/assignee")
+    @ApiDoc("Assign the ticket to one of the local admins of its school, or remove the assignment")
+    @SecuredAction(value = "support.manager", type = ActionType.RESOURCE)
+    @ResourceFilter(AdminOfTicketsStructure.class)
+    public void updateTicketAssignee(final HttpServerRequest request) {
+        final String ticketId = request.params().get("id");
+        UserUtils.getUserInfos(eb, request, user -> {
+            if (user == null) {
+                unauthorized(request);
+                return;
+            }
+            RequestUtils.bodyToJson(request, pathPrefix + "updateTicketAssignee", body ->
+                    ticketServiceSql.getTicketsFromListId(Collections.singletonList(ticketId))
+                            .onSuccess(tickets -> {
+                                if (tickets.isEmpty()) {
+                                    notFound(request);
+                                    return;
+                                }
+                                assignTicket(request, user, ticketId, tickets.getJsonObject(0), body.getString("assignee"));
+                            })
+                            .onFailure(err -> {
+                                log.error("[Support@TicketController::updateTicketAssignee] Failed to get ticket " + ticketId + " : " + err.getMessage());
+                                renderError(request, new JsonObject());
+                            }));
+        });
+    }
+
+    /**
+     * Only the new assignee is notified, unless they assigned the ticket to themselves.
+     *
+     * @param assigneeId null to remove the assignment
+     */
+    private void assignTicket(final HttpServerRequest request, final UserInfos user, final String ticketId,
+                              final JsonObject ticket, final String assigneeId) {
+        userService.getLocalAdministrators(ticket.getString("school_id"), admins -> {
+            if (admins == null) {
+                log.error("[Support@TicketController::assignTicket] No answer from the directory for ticket " + ticketId);
+                renderError(request, new JsonObject());
+                return;
+            }
+            final JsonObject assignee = AssigneeHelper.findTicketAdmin(admins, assigneeId);
+            if (assigneeId != null && assignee == null) {
+                badRequest(request, "support.ticket.assignee.not.admin");
+                return;
+            }
+            final String assigneeName = assignee != null ? assignee.getString("username") : null;
+            final String histoEvent = assignee != null
+                    ? I18n.getInstance().translate("support.ticket.histo.assigned", getHost(request), I18n.acceptLanguage(request), assigneeName)
+                    : I18n.getInstance().translate("support.ticket.histo.unassigned", getHost(request), I18n.acceptLanguage(request));
+
+            ticketServiceSql.updateTicketAssignee(ticketId, assigneeId, assigneeName, user, histoEvent, ticket.getInteger("status"))
+                    .onSuccess(v -> {
+                        if (assigneeId != null && !assigneeId.equals(user.getUserId())) {
+                            sendTicketNotification(request, user, "ticket-assigned", ticketId, ticket.getString("subject"),
+                                    Collections.singleton(assigneeId));
+                        }
+                        renderJson(request, new JsonObject().put("assignee", assigneeId).put("assignee_name", assigneeName));
+                    })
+                    .onFailure(err -> {
+                        log.error("[Support@TicketController::assignTicket] Failed to assign ticket " + ticketId + " : " + err.getMessage());
                         renderError(request, new JsonObject());
                     });
         });
@@ -736,7 +803,8 @@ public class TicketController extends ControllerHelper {
                     .sortBy(sortBy)
                     .order(order)
                     .nbTicketsPerPage(nbTicketsPerPage)
-                    .search(search);
+                    .search(search)
+                    .assignedToMe(body.getBoolean("assignedToMe", false));
 
             if (JiraTicket.PROFILE.equals(sortBy)) {
                 return userService.getStructureUserIdsProfileOrdered(resolvedSchoolIds)
@@ -1214,13 +1282,25 @@ public class TicketController extends ControllerHelper {
         UserUtils.getUserInfos(eb, request, user -> {
             if (user != null) {
                 ticketServiceSql.getlistEvents(ticketId)
-                        .onSuccess(result -> renderJson(request, RequestHelper.addAllValue(new JsonObject(), result).getJsonArray(JiraTicket.ALL)))
+                        .onSuccess(result -> renderJson(request, RequestHelper.addAllValue(new JsonObject(), visibleEvents(result, user)).getJsonArray(JiraTicket.ALL)))
                         .onFailure(err -> renderError(request, new JsonObject().put(JiraTicket.MESSAGE, err.getMessage())));
             } else {
                 log.debug("User not found in session");
                 unauthorized(request);
             }
         });
+    }
+
+    /**
+     * The assignee is only shown to admins: the requester does not see the assignment events.
+     */
+    private static List<Event> visibleEvents(final List<Event> events, final UserInfos user) {
+        if (isLocalOrSuperAdmin(user)) {
+            return events;
+        }
+        return events.stream()
+                .filter(event -> event.getEventType() != TicketHisto.ASSIGNED.eventType())
+                .collect(Collectors.toList());
     }
 
     private String cleanCommentContent(String content) {

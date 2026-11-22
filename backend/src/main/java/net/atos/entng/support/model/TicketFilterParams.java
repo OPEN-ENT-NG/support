@@ -19,6 +19,7 @@ public class TicketFilterParams {
     private final Integer nbTicketsPerPage;
     private final String search;
     private final JsonArray orderedProfileIds;
+    private final boolean assignedToMe;
 
     private TicketFilterParams(Builder builder) {
         this.page = builder.page;
@@ -31,6 +32,7 @@ public class TicketFilterParams {
         this.nbTicketsPerPage = builder.nbTicketsPerPage;
         this.search = builder.search;
         this.orderedProfileIds = builder.orderedProfileIds;
+        this.assignedToMe = builder.assignedToMe;
     }
 
     public Integer getPage() {
@@ -73,6 +75,10 @@ public class TicketFilterParams {
         return orderedProfileIds;
     }
 
+    public boolean isAssignedToMe() {
+        return assignedToMe;
+    }
+
     public static Builder builder() {
         return new Builder();
     }
@@ -88,6 +94,7 @@ public class TicketFilterParams {
         private Integer nbTicketsPerPage;
         private String search;
         private JsonArray orderedProfileIds;
+        private boolean assignedToMe;
 
         public Builder page(Integer page) {
             this.page = page;
@@ -136,6 +143,11 @@ public class TicketFilterParams {
 
         public Builder orderedProfileIds(JsonArray orderedProfileIds) {
             this.orderedProfileIds = orderedProfileIds;
+            return this;
+        }
+
+        public Builder assignedToMe(boolean assignedToMe) {
+            this.assignedToMe = assignedToMe;
             return this;
         }
 

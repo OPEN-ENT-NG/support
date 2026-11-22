@@ -113,6 +113,14 @@ public class TicketServiceSqlImpl extends SqlCrudService implements TicketServic
 		JsonArray values = new JsonArray();
 		//numéro de la ligne contenant les informations du ticket
 		int index = 1;
+
+		// Only the local admins of the ticket's school can be assigned: a new school removes the assignment.
+		if (data.containsKey("school_id")) {
+			s.prepared("DELETE FROM support.tickets_assignees AS a USING support.tickets AS t" +
+					" WHERE a.ticket_id = t.id AND t.id = ? AND t.school_id <> ?",
+					new JsonArray().add(parseId(ticketId)).add(data.getString("school_id")));
+			index++;
+		}
 		for (String attr : data.fieldNames()) {
 			// COCO-4341 Update description iif ticket is not already escalated.
 			if("description".equals(attr)) {
@@ -495,6 +503,12 @@ public class TicketServiceSqlImpl extends SqlCrudService implements TicketServic
                 query.append(" AND t.owner").append(applicantIsMe ? "=" : "!=").append("?");
                 values.add(user.getUserId());
             }
+
+            if (filterParams.isAssignedToMe()) {
+                query.append(" AND EXISTS (SELECT 1 FROM support.tickets_assignees AS ta")
+                     .append(" WHERE ta.ticket_id = t.id AND ta.user_id = ?)");
+                values.add(user.getUserId());
+            }
         } else {
             query.append(" AND t.owner = ?");
             values.add(user.getUserId());
@@ -548,10 +562,13 @@ public class TicketServiceSqlImpl extends SqlCrudService implements TicketServic
 		query.append("SELECT t.*, u.username AS owner_name, ")
 				.append("i.content").append(bugTrackerType.getLastIssueUpdateFromPostgresqlJson()).append(" AS last_issue_update, ")
 				.append(" substring(t.description, 0, 101)  as short_desc,")
+				.append(" ta.user_id AS assignee, au.username AS assignee_name,")
 				.append(" COUNT(*) OVER() AS total_results")
 				.append(" FROM support.tickets AS t")
 				.append(" INNER JOIN support.users AS u ON t.owner = u.id")
-				.append(" LEFT JOIN support.bug_tracker_issues AS i ON t.id=i.ticket_id");
+				.append(" LEFT JOIN support.bug_tracker_issues AS i ON t.id=i.ticket_id")
+				.append(" LEFT JOIN support.tickets_assignees AS ta ON t.id = ta.ticket_id")
+				.append(" LEFT JOIN support.users AS au ON ta.user_id = au.id");
 
 		JsonArray values = new JsonArray();
 		Function superAdmin = user.getFunctions().get(DefaultFunctions.SUPER_ADMIN);
@@ -1455,6 +1472,38 @@ public class TicketServiceSqlImpl extends SqlCrudService implements TicketServic
 
 		return promise.future();
 	}
+
+    @Override
+    public Future<Void> updateTicketAssignee(String ticketId, String assigneeId, String assigneeName, UserInfos user,
+                                             String histoEvent, int status) {
+        SqlStatementsBuilder s = new SqlStatementsBuilder();
+        s.prepared(UPSERT_USER_QUERY, new JsonArray().add(user.getUserId()).add(user.getUsername()));
+
+        if (assigneeId == null) {
+            s.prepared("DELETE FROM support.tickets_assignees WHERE ticket_id = ?",
+                    new JsonArray().add(parseId(ticketId)));
+        } else {
+            // The assignee may never have used the support app: the ticket detail needs their name.
+            s.prepared(UPSERT_USER_QUERY, new JsonArray().add(assigneeId).add(assigneeName));
+            s.prepared("INSERT INTO support.tickets_assignees (ticket_id, user_id) VALUES (?, ?)" +
+                            " ON CONFLICT (ticket_id) DO UPDATE SET user_id = EXCLUDED.user_id",
+                    new JsonArray().add(parseId(ticketId)).add(assigneeId));
+        }
+
+        s.prepared("INSERT INTO support.tickets_histo (ticket_id, event, status, user_id, event_type) VALUES (?, ?, ?, ?, ?)",
+                new JsonArray().add(parseId(ticketId)).add(histoEvent).add(status).add(user.getUserId())
+                        .add(TicketHisto.ASSIGNED.eventType()));
+
+        Promise<Void> promise = Promise.promise();
+        sql.transaction(s.build(), SqlResult.validResultsHandler(result -> {
+            if (result.isLeft()) {
+                promise.fail(result.left().getValue());
+            } else {
+                promise.complete();
+            }
+        }));
+        return promise.future();
+    }
 
     /**
      * @param idList : list of ticket ids I want to retrieve

@@ -34,6 +34,7 @@ export function getTickets(
     order,
     statuses: status.map((s) => String(s)),
     applicant: type === 'mine' ? 'ME' : type === 'other' ? 'OTHER' : undefined,
+    assignedToMe: type === 'assigned' ? true : undefined,
     schools: schools.length > 0 ? schools : ['*'],
     search: search,
   };
@@ -170,6 +171,18 @@ export async function updateTicket(
   return odeServices
     .http()
     .put(`${tickets_api_base_url}/ticket/${ticketId}`, ticket);
+}
+
+/**
+ * @param assignee id of a local admin of the ticket's school, or null to remove the assignment
+ */
+export async function updateTicketAssignee(
+  ticketId: number,
+  assignee: string | null,
+): Promise<void> {
+  return odeServices
+    .http()
+    .put(`${tickets_api_base_url}/ticket/${ticketId}/assignee`, { assignee });
 }
 
 export async function getWorkspaceDocumentProperties(
