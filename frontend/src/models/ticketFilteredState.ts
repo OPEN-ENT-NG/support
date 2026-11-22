@@ -1,4 +1,4 @@
-import { TicketApiCode } from './ticket';
+import { TicketApiCode, TicketType } from './ticket';
 
 export type SortOrder = 'ASC' | 'DESC';
 
@@ -18,7 +18,7 @@ export type TicketFiltersState = {
   search: string;
   status: TicketApiCode[];
   schools: string[];
-  type: 'all' | 'mine' | 'other';
+  type: TicketType;
   sortBy: SortableTicketField;
   order: SortOrder;
 };

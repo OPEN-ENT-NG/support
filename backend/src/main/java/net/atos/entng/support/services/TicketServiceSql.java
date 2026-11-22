@@ -141,6 +141,16 @@ public interface TicketServiceSql extends CrudService {
 
     Future<JsonArray> getTicketsFromListId(List<String> idList);
 
+    /**
+     * Assigns the ticket to one of its local admins, or removes the assignment when assigneeId is null,
+     * and records it in the ticket's history.
+     *
+     * @param histoEvent text of the history event
+     * @param status     current status of the ticket, stored with the history event
+     */
+    Future<Void> updateTicketAssignee(String ticketId, String assigneeId, String assigneeName, UserInfos user,
+                                      String histoEvent, int status);
+
     Future<List<Event>> getlistEvents(String ticketId);
 
     /**
