@@ -8,6 +8,10 @@ vi.mock('~/hooks/usei18n', () => ({
   useI18n: () => ({ t: (key: string) => key }),
 }));
 
+vi.mock('~/utils/getAvatarURL', () => ({
+  getAvatarURL: (userId: string) => `/avatar/${userId}`,
+}));
+
 const admins: TicketAdmin[] = [
   { id: 'adml-1', username: 'Hélène MARTIN' },
   { id: 'adml-2', username: 'Paul DURAND' },
@@ -29,20 +33,21 @@ describe('MentionSuggestions', () => {
   it('lists the admins in the popup and highlights the selected one', () => {
     const { container } = renderSuggestions(admins);
 
-    const options = screen.getAllByRole('option');
-    expect(options.map((option) => option.textContent)).toEqual([
+    const items = screen.getAllByRole('menuitem');
+    expect(items.map((item) => item.textContent)).toEqual([
       'Hélène MARTIN',
       'Paul DURAND',
     ]);
-    expect(options[1]).toHaveAttribute('aria-selected', 'true');
-    expect(container).toContainElement(options[0]);
+    expect(items[0]).not.toHaveClass('selected');
+    expect(items[1]).toHaveClass('selected');
+    expect(container).toContainElement(items[0]);
   });
 
   it('inserts the clicked admin', async () => {
     const { select } = renderSuggestions(admins);
 
     await userEvent.click(
-      screen.getByRole('option', { name: 'Hélène MARTIN' }),
+      screen.getByRole('menuitem', { name: 'Hélène MARTIN' }),
     );
 
     expect(select).toHaveBeenCalledWith(admins[0]);
@@ -51,6 +56,6 @@ describe('MentionSuggestions', () => {
   it('shows nothing when no admin matches', () => {
     renderSuggestions([]);
 
-    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('menubar')).not.toBeInTheDocument();
   });
 });
