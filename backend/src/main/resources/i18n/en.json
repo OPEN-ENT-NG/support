@@ -49,6 +49,8 @@
     "support.ticket.cancel": "Annuler",
     "support.ticket.category": "Catégorie",
     "support.ticket.create": "Nouvelle demande",
+    "support.ticket.assign": "Assign a request to a local administrator",
+    "support.ticket.mention": "Mention a local administrator in a comment",
     "support.ticket.export": "Exporter toutes les demandes",
     "support.ticket.export.filename": "Exports des demandes Assistance ENT",
     "support.ticket.export.error" : "Une erreur est survenue lors de l'exportation des tickets",

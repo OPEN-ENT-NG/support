@@ -58,6 +58,8 @@ public class JiraTicket {
     // Rights
     public static final String AUTO_OPEN_TICKET = "support.ticket.auto.open";
     public static final String REOPEN_TICKET_ON_COMMENT = "support.ticket.reopen.on.update";
+    public static final String MENTION_IN_COMMENT = "support.ticket.mention";
+    public static final String ASSIGN_TICKET = "support.ticket.assign";
 
     public static final String METADATA = "metadata";
     public static final String SIZE = "size";
