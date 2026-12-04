@@ -73,6 +73,7 @@ import org.entcore.common.events.EventStore;
 import org.entcore.common.events.EventStoreFactory;
 import org.entcore.common.http.filter.AdminFilter;
 import org.entcore.common.http.filter.ResourceFilter;
+import org.entcore.common.http.request.ActionsUtils;
 import org.entcore.common.http.filter.SuperAdminFilter;
 import org.entcore.common.storage.Storage;
 import org.entcore.common.user.DefaultFunctions;
@@ -402,7 +403,8 @@ public class TicketController extends ControllerHelper {
         UserUtils.getUserInfos(eb, request, user -> {
             if (user != null) {
                 RequestUtils.bodyToJson(request, pathPrefix + "updateTicket", ticket -> {
-                    final JsonArray mentions = removeCommentMentions(ticket);
+                    final JsonArray commentMentions = removeCommentMentions(ticket);
+                    final JsonArray mentions = canMention(user) ? commentMentions : null;
 
                     if (ticket.containsKey("category")) {
                         eb.request("portal", new JsonObject().put("action", "getI18n"))
@@ -607,7 +609,7 @@ public class TicketController extends ControllerHelper {
     public void listTicketAdmins(final HttpServerRequest request) {
         final String ticketId = request.params().get("id");
         UserUtils.getUserInfos(eb, request, user -> {
-            if (user == null) {
+            if (user == null || !(canMention(user) || canAssign(user))) {
                 unauthorized(request);
                 return;
             }
@@ -641,7 +643,7 @@ public class TicketController extends ControllerHelper {
     public void updateTicketAssignee(final HttpServerRequest request) {
         final String ticketId = request.params().get("id");
         UserUtils.getUserInfos(eb, request, user -> {
-            if (user == null) {
+            if (user == null || !canAssign(user)) {
                 unauthorized(request);
                 return;
             }
@@ -697,6 +699,16 @@ public class TicketController extends ControllerHelper {
                         renderError(request, new JsonObject());
                     });
         });
+    }
+
+    /** Mentioning admins in comments is enabled by an application right. */
+    private static boolean canMention(final UserInfos user) {
+        return ActionsUtils.userHasWorkflowAction(user, FakeRight.MENTION_IN_COMMENT_ACTION);
+    }
+
+    /** Assigning tickets is enabled by an application right. */
+    private static boolean canAssign(final UserInfos user) {
+        return ActionsUtils.userHasWorkflowAction(user, FakeRight.ASSIGN_TICKET_ACTION);
     }
 
     private static boolean isLocalOrSuperAdmin(final UserInfos user) {
@@ -813,7 +825,7 @@ public class TicketController extends ControllerHelper {
                     .order(order)
                     .nbTicketsPerPage(nbTicketsPerPage)
                     .search(search)
-                    .assignedToMe(body.getBoolean("assignedToMe", false));
+                    .assignedToMe(body.getBoolean("assignedToMe", false) && canAssign(user));
 
             if (JiraTicket.PROFILE.equals(sortBy)) {
                 return userService.getStructureUserIdsProfileOrdered(resolvedSchoolIds)

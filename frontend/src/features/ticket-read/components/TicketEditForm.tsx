@@ -22,6 +22,7 @@ import {
   type Ticket,
 } from '~/models';
 import { SearchableDropdown } from '~/components/SearchableDropdown';
+import { useCanAssign } from '~/hooks/useCanAssign';
 import { TicketAssigneeSelect } from './TicketAssigneeSelect';
 
 export type TicketEditFormValues = {
@@ -175,6 +176,7 @@ export function TicketEditForm({
   isTicketAdmin,
 }: TicketEditFormProps) {
   const { t } = useI18n();
+  const canAssign = useCanAssign();
 
   const statusOptions = useMemo(
     () =>
@@ -275,7 +277,7 @@ export function TicketEditForm({
         onSubmit={onSubmit}
       />
 
-      {isTicketAdmin && <TicketAssigneeSelect ticket={ticket} />}
+      {isTicketAdmin && canAssign && <TicketAssigneeSelect ticket={ticket} />}
 
       <FormControl id="created">
         <Label>{t('support.ticket.form.created.label')}</Label>
