@@ -11,6 +11,7 @@ import { IconUndo } from '@edifice.io/react/icons';
 import { useMutation } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
 import { Ticket, TicketAttachment } from '~/models';
+import { useCanMention } from '~/hooks/useCanMention';
 import { useIsTicketAdmin } from '~/hooks/useIsTicketAdmin';
 import { useI18n } from '~/hooks/usei18n';
 import { queryClient } from '~/services/queryClient';
@@ -42,10 +43,15 @@ export function TicketCommentForm({
 
   const { user } = useUser();
   const isTicketAdmin = useIsTicketAdmin(ticket.school_id);
-  const ticketAdmins = useTicketAdmins(String(ticket.id), isTicketAdmin);
+  const canMention = useCanMention() && isTicketAdmin;
+  const ticketAdmins = useTicketAdmins(String(ticket.id), canMention);
+  // The admins may also be in the cache for the assignee select: check the right on the list itself.
   const mentionableAdmins = useMemo(
-    () => ticketAdmins.filter((admin) => admin.id !== user?.userId),
-    [ticketAdmins, user?.userId],
+    () =>
+      canMention
+        ? ticketAdmins.filter((admin) => admin.id !== user?.userId)
+        : [],
+    [canMention, ticketAdmins, user?.userId],
   );
   const mention = useCommentMention(mentionableAdmins);
 
