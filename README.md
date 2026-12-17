@@ -5,9 +5,15 @@
 * Financeur(s) : Région Hauts-de-France (ex Picardie), Département de l'Essonne, Région Nouvelle Aquitaine (ex Poitou-Charentes), Edifice
 * Description : Application de gestion de tickets support internes à l'ENT avec gestion de l'escalade vers un service tiers comme Redmine ou Zendesk. L'application permet à un utilisateur d'ouvrir et de suivre un ticket de support sur l'ENT. Un gestionnaire peut prendre en charge le ticket de support, le traiter ou l'escalader au support de niveau 2/3 directement dans l'ENT. Le ticket est alors transféré vers un service tiers automatiquement.
 
-## Déployer dans ent-core
+## Build
+
+Depuis la racine, `./build.sh` (sans argument) enchaîne le build du front (`frontend/`), la copie dans le backend (`copyFrontFiles.sh`) et le build Maven du backend (`backend/`), sans Docker : Node/pnpm et Maven doivent être installés localement.
+
+Avec Docker, comme la CI (`Jenkinsfile`) :
 <pre>
-		gradle clean install
+		cd frontend && ./build.sh clean init build && cd ..
+		./copyFrontFiles.sh
+		cd backend && ./build.sh init clean build
 </pre>
 
 # Présentation du module
