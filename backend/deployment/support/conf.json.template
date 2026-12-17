@@ -23,7 +23,7 @@
         "bug-tracker-name" : "$SupportBugTrackername",
         "bug-tracker-host" : "support.web-education.net",
         "bug-tracker-port" : 80,
-        "bug-tracker-api-key" : "f8ffdbfb0ee9bae2448713d70172b7df0142d270",
+        "bug-tracker-api-key" : "my-redmine-api-key",
         "bug-tracker-projectid" : 39,
         "bug-tracker-resolved-statusid" : 3,
         "bug-tracker-closed-statusid" : 5,

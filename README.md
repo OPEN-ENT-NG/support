@@ -25,10 +25,10 @@ Aide & Support permet de signaler une difficulté ou un problème d'utilisation 
 Il met en œuvre un comportement de recherche sur le sujet et la description des demandes.
 
 ## Configuration
-Contenu du fichier deployment/support/conf.json.template :
-  
-   {
-      "name": "net.atos~support~1.1-SNAPSHOT",
+Contenu du fichier `backend/deployment/support/conf.json.template` (clé API remplacée par un exemple) :
+
+    {
+      "name": "net.atos~support~${supportVersion}",
       "config": {
         "main" : "net.atos.entng.support.Support",
         "port" : 8027,
@@ -39,26 +39,38 @@ Contenu du fichier deployment/support/conf.json.template :
         "app-address" : "/support",
         "app-displayName": "support",
         "app-icon" : "support-large",
+        "app-type" : "END_USER",
         "host": "${host}",
         "ssl" : $ssl,
         "auto-redeploy": false,
         "userbook-host": "${host}",
         "integration-mode" : "HTTP",
         "mode" : "${mode}",
+        "nbTicketsPerPage" : 25,
+        "external-service-name" : "$PivotExternalServiceName",
         "activate-escalation" : $activateEscalation,
         "bug-tracker-name" : "$SupportBugTrackername",
         "bug-tracker-host" : "support.web-education.net",
         "bug-tracker-port" : 80,
-        "bug-tracker-api-key" : "f8ffdbfb0ee9bae2448713d70172b7df0142d270",
+        "bug-tracker-api-key" : "<clé API Redmine>",
         "bug-tracker-projectid" : 39,
         "bug-tracker-resolved-statusid" : 3,
         "bug-tracker-closed-statusid" : 5,
         "escalation-httpclient-maxpoolsize" : 16,
         "escalation-httpclient-keepalive" : false,
         "escalation-httpclient-tryusecompression" : true,
+        "threshold-direct-export-tickets": "$supportThresholdDirectExportTickets",
         <% if (SupportBugTrackername != null && "PIVOT".equals(SupportBugTrackername)) { %>
-            "user-iws-id" : "$SupportUserIwsId",
-            "user-iws-name" : "$SupportUserIwsName",
+         "user-iws-id" : "$SupportUserIwsId",
+         "user-iws-name" : "$SupportUserIwsName",
+         "status_iws":{
+               "STATUS_NEW":"Ouvert",
+               "STATUS_OPENED":"En cours",
+               "STATUS_WAITING":"En attente de réponse utilisateur",
+               "STATUS_RESOLVED":"Résolu",
+               "STATUS_CLOSED":"Fermé"
+          },
+
 		<% } %>
         "refresh-period" : 15,
       <% if (swiftUri != null && !swiftUri.trim().isEmpty()) { %>
@@ -80,8 +92,13 @@ Les paramètres spécifiques à l'application support sont les suivants :
         
         Si l'escalade est activée, les paramètres suivants sont nécessaires.
                 
-        "bug-tracker-name" : "Nom de l'outil de ticketing externelié au module. Les valeurs possibles sont  REDMINE  ou PIVOT"
+        "bug-tracker-name" : "Nom de l'outil de ticketing externelié au module. Les valeurs possibles sont REDMINE, PIVOT ou ZENDESK"
         
+Autres paramètres :
+
+        "nbTicketsPerPage" : nombre de tickets par page dans les listes (25 par défaut)
+        "threshold-direct-export-tickets" : seuil d'export direct des tickets, transmis au front par la route de configuration (ConfigController)
+
 Selon le bugtracker paramètré ci dessus, les paramètres suivants sont nécessaires         
 
 REDMINE : 
@@ -98,11 +115,22 @@ REDMINE :
         "escalation-httpclient-keepalive" : paramètre "keepalive" du client HTTP vert.x utilisé par le module Support pour communiquer avec Redmine en REST
         "escalation-httpclient-tryusecompression" : paramètre "tryusecompression" du client HTTP Vert.x utilisé par le module Support pour communiquer avec Redmine en REST
 
-        Se reporter à la javadoc du client HTTP vert.x pour le détail des paramètres : http://vertx.io/api/java/org/vertx/java/core/http/HttpClient.html
+        Se reporter à la documentation des options du client HTTP Vert.x 4 (HttpClientOptions) pour le détail de ces paramètres : https://vertx.io/docs/apidocs/io/vertx/core/http/HttpClientOptions.html
 
 PIVOT : outil de ticketing IWS (ISILOG)
 
         "user-iws-id" : "0 ou identifiant d'un compte dans l'annuaire apparaissant sur les commentaires sur les tickets provnant de IWS",
 		"user-iws-name" : "Nom de l'utilisateur affiché pour les commentaires sur les tickets en provenance de IWS",
+        "external-service-name" : nom du service externe transmis à SupportPivot ("iws" par défaut)
+        "status_iws" : correspondance entre les statuts de l'ENT (STATUS_NEW, STATUS_OPENED, STATUS_WAITING, STATUS_RESOLVED, STATUS_CLOSED) et les libellés des statuts IWS
 
         IWS nécessite d'avoir installer le module NG supplémentaire SupportPivot.
+
+ZENDESK :
+
+        "zendesk-remote" : connexion à l'API Zendesk (objet lu par org.entcore.common.remote.RemoteClient)
+        "zendesk-escalation-conf" : configuration de l'escalade (voir ZendeskEscalationConf.java)
+        "zendesk-issue-template" : modèle des tickets créés dans Zendesk (voir ZendeskIssue.java)
+        "zendesk-refresh-period" : période de rafraîchissement en minutes (par défaut "refresh-period", sinon 30)
+
+        Ces clés ne figurent pas dans le template de déploiement : elles sont à ajouter à la configuration du module.
